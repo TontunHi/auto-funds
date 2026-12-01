@@ -120,21 +120,19 @@ def render(size: int) -> Image.Image:
     if size <= 24:
         # Simplified high-contrast layout for 16px / 24px taskbar & browser tabs
         d = ImageDraw.Draw(canvas)
-        # Clean white medical cross (upper-left / center)
-        cx, cy = 44 * u, 46 * u
-        arm, thick = 18 * u, 6.2 * u
+        cx, cy = 43 * u, 45 * u
+        arm, thick = 18 * u, 6.4 * u
         d.rounded_rectangle((cx - arm, cy - thick, cx + arm, cy + thick), radius=3 * u, fill=(255, 255, 255, 245))
         d.rounded_rectangle((cx - thick, cy - arm, cx + thick, cy + arm), radius=3 * u, fill=(255, 255, 255, 245))
 
-        # Bold emerald-green verified badge (bottom-right)
         bx, by, br = 69 * u, 69 * u, 21 * u
-        halo = 3.5 * u
+        halo = 3.6 * u
         d.ellipse((bx - br - halo, by - br - halo, bx + br + halo, by + br + halo), fill=(255, 255, 255, 255))
         d.ellipse((bx - br, by - br, bx + br, by + br), fill=(22, 163, 74, 255))
         _draw_thick_polyline(
             d,
             [(58 * u, 69.5 * u), (66 * u, 77.5 * u), (80 * u, 61.5 * u)],
-            width=6.8 * u,
+            width=7.0 * u,
             fill=(255, 255, 255, 255),
         )
         return canvas.resize((size, size), Image.LANCZOS)
@@ -177,36 +175,42 @@ def render(size: int) -> Image.Image:
     )
     d = ImageDraw.Draw(canvas)
     d.rounded_rectangle(clip_outer, radius=4.5 * u, fill=(13, 94, 88, 255))
-    # Inner metallic/white slot
     d.rounded_rectangle((40.25 * u, 16.4 * u, 52.25 * u, 20.4 * u), radius=2.0 * u, fill=(230, 244, 242, 255))
 
     # 3. Card Contents: Medical Cross Badge + Structured Claim Rows
-    # Soft mint badge containing crisp teal medical cross
-    badge_box = (25.5 * u, 29.5 * u, 42.0 * u, 46.0 * u)
-    d.rounded_rectangle(badge_box, radius=4.5 * u, fill=(224, 244, 241, 255))
-    cx, cy = 33.75 * u, 37.75 * u
-    arm, thick = 4.9 * u, 1.85 * u
-    d.rounded_rectangle((cx - arm, cy - thick, cx + arm, cy + thick), radius=0.9 * u, fill=(15, 118, 110, 255))
-    d.rounded_rectangle((cx - thick, cy - arm, cx + thick, cy + arm), radius=0.9 * u, fill=(15, 118, 110, 255))
+    if size <= 48:
+        # Bolder cross & 2 clean bars for 32px / 48px Explorer icons
+        cx, cy = 36.5 * u, 39.5 * u
+        arm, thick = 8.2 * u, 3.1 * u
+        d.rounded_rectangle((cx - arm, cy - thick, cx + arm, cy + thick), radius=1.3 * u, fill=(15, 118, 110, 255))
+        d.rounded_rectangle((cx - thick, cy - arm, cx + thick, cy + arm), radius=1.3 * u, fill=(15, 118, 110, 255))
 
-    # Header bars next to medical badge
-    d.rounded_rectangle((46.5 * u, 32.0 * u, 66.5 * u, 36.2 * u), radius=2.1 * u, fill=(15, 118, 110, 220))
-    d.rounded_rectangle((46.5 * u, 39.5 * u, 61.5 * u, 43.0 * u), radius=1.75 * u, fill=(138, 196, 191, 255))
+        d.rounded_rectangle((49.5 * u, 33.5 * u, 66.5 * u, 38.5 * u), radius=2.5 * u, fill=(15, 118, 110, 225))
+        d.rounded_rectangle((49.5 * u, 42.5 * u, 63.0 * u, 46.8 * u), radius=2.1 * u, fill=(138, 196, 191, 255))
+        d.rounded_rectangle((27.5 * u, 56.5 * u, 56.5 * u, 61.5 * u), radius=2.5 * u, fill=(148, 203, 198, 255))
+        d.rounded_rectangle((27.5 * u, 66.5 * u, 51.0 * u, 71.5 * u), radius=2.5 * u, fill=(176, 216, 213, 255))
+    else:
+        badge_box = (25.5 * u, 29.5 * u, 42.0 * u, 46.0 * u)
+        d.rounded_rectangle(badge_box, radius=4.5 * u, fill=(224, 244, 241, 255))
+        cx, cy = 33.75 * u, 37.75 * u
+        arm, thick = 4.9 * u, 1.85 * u
+        d.rounded_rectangle((cx - arm, cy - thick, cx + arm, cy + thick), radius=0.9 * u, fill=(15, 118, 110, 255))
+        d.rounded_rectangle((cx - thick, cy - arm, cx + thick, cy + arm), radius=0.9 * u, fill=(15, 118, 110, 255))
 
-    # Subtle divider
-    d.rounded_rectangle((25.5 * u, 50.5 * u, 67.0 * u, 51.6 * u), radius=0.55 * u, fill=(226, 236, 236, 255))
+        d.rounded_rectangle((46.5 * u, 32.0 * u, 66.5 * u, 36.2 * u), radius=2.1 * u, fill=(15, 118, 110, 220))
+        d.rounded_rectangle((46.5 * u, 39.5 * u, 61.5 * u, 43.0 * u), radius=1.75 * u, fill=(138, 196, 191, 255))
+        d.rounded_rectangle((25.5 * u, 50.5 * u, 67.0 * u, 51.6 * u), radius=0.55 * u, fill=(226, 236, 236, 255))
 
-    # Three structured Excel / lab rows
-    row_specs = [
-        (56.0, 65.0, (15, 118, 110, 210), (148, 203, 198, 255)),
-        (63.8, 60.0, (15, 118, 110, 175), (176, 216, 213, 255)),
-        (71.6, 54.5, (22, 163, 74, 200), (195, 224, 221, 255)),
-    ]
-    for ry, end_x, dot_col, bar_col in row_specs:
-        dot_r = 2.1 * u
-        dx, dy = 27.8 * u, ry * u
-        d.ellipse((dx - dot_r, dy - dot_r, dx + dot_r, dy + dot_r), fill=dot_col)
-        d.rounded_rectangle((32.5 * u, (ry - 1.9) * u, end_x * u, (ry + 1.9) * u), radius=1.9 * u, fill=bar_col)
+        row_specs = [
+            (56.0, 65.0, (15, 118, 110, 210), (148, 203, 198, 255)),
+            (63.8, 60.0, (15, 118, 110, 175), (176, 216, 213, 255)),
+            (71.6, 54.5, (22, 163, 74, 200), (195, 224, 221, 255)),
+        ]
+        for ry, end_x, dot_col, bar_col in row_specs:
+            dot_r = 2.1 * u
+            dx, dy = 27.8 * u, ry * u
+            d.ellipse((dx - dot_r, dy - dot_r, dx + dot_r, dy + dot_r), fill=dot_col)
+            d.rounded_rectangle((32.5 * u, (ry - 1.9) * u, end_x * u, (ry + 1.9) * u), radius=1.9 * u, fill=bar_col)
 
     # 4. Hero Verified Automation Seal (bottom-right)
     bx, by, br = 68.5 * u, 69.5 * u, 17.6 * u
@@ -254,6 +258,7 @@ def main() -> None:
     frames[0].save(
         ROOT / "assets" / "app.ico",
         format="ICO",
+        bitmap_format="bmp",
         sizes=[(s, s) for s in sizes],
         append_images=frames[1:],
     )

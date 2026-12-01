@@ -5,6 +5,7 @@ cd /d "%~dp0"
 python -m pip install --quiet pyinstaller || exit /b 1
 python -m PyInstaller --noconfirm --clean --onefile --name KTB-AutoFunds ^
   --icon assets\app.ico ^
+  --add-data "assets;assets" ^
   --add-data "web_ui;web_ui" ^
   --collect-all playwright ^
   --collect-submodules uvicorn ^

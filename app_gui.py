@@ -6,7 +6,7 @@ import threading
 import tkinter as tk
 from pathlib import Path
 
-from app_paths import DATA_DIR
+from app_paths import BUNDLE_DIR, DATA_DIR
 from tkinter import filedialog, messagebox, ttk
 
 from excel_validator import validate_excel_file
@@ -22,9 +22,11 @@ class AutoFundsApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title("KTB Health Platform - ระบบช่วยบันทึกข้อมูลอัตโนมัติ")
-        icon = DATA_DIR / "assets" / "app.ico"
-        if icon.exists():
-            self.root.iconbitmap(default=str(icon))
+        for icon_base in (BUNDLE_DIR, DATA_DIR):
+            icon = icon_base / "assets" / "app.ico"
+            if icon.exists():
+                self.root.iconbitmap(default=str(icon))
+                break
         self.root.geometry("980x760")
         self.root.minsize(880, 680)
 

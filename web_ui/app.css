@@ -91,12 +91,17 @@ body {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-md);
-  background-color: var(--accent-soft);
-  color: var(--accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.brand-mark img {
+  display: block;
+  width: 32px;
+  height: 32px;
 }
 
 .brand-text {

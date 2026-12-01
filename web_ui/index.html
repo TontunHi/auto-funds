@@ -1,0 +1,352 @@
+<!doctype html>
+<!-- Design system crafted with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 -->
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KTB Health Platform — ระบบตรวจสอบและส่งข้อมูลย้อนหลัง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/static/favicon.png">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">KTB Health Claim Console</span>
+          <span class="brand-sub">ระบบตรวจสอบไฟล์ Excel และส่งข้อมูล Step 1–2 อัตโนมัติ · <span id="appVersion" class="mono"></span></span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="session-pill" id="sessionPill">
+          <span class="status-dot" id="sessionDot"></span>
+          <span id="sessionText">ยังไม่ได้ล็อกอิน ThaiD</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="clearSessionBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          สลับผู้ใช้ ThaiD
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="openOutputsBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          โฟลเดอร์ผลลัพธ์
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="update-banner is-hidden" id="updateBanner" role="status" aria-live="polite">
+    <div class="update-inner">
+      <div class="update-text">
+        <strong id="updateTitle">มีเวอร์ชันใหม่</strong>
+        <span id="updateDetail"></span>
+      </div>
+      <div class="update-actions">
+        <a class="btn btn-secondary btn-sm is-hidden" id="updateNotesLink" href="#" target="_blank" rel="noopener">ดูรายละเอียด</a>
+        <button type="button" class="btn btn-primary btn-sm" id="updateBtn">อัพเดทเลย</button>
+      </div>
+    </div>
+    <div class="update-progress is-hidden" id="updateProgress"><div class="update-progress-fill" id="updateProgressFill"></div></div>
+  </div>
+
+  <main class="workspace">
+    <!-- Left Control Rail -->
+    <aside class="rail">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">1. เลือกไฟล์ Excel</h2>
+          <span class="step-tag">ขั้นตอนแรก</span>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <input type="file" id="fileInput" accept=".xlsx,.xlsm" hidden>
+          <span class="dropzone-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+          </span>
+          <span class="dropzone-title" id="dropzoneTitle">คลิกเลือกไฟล์ หรือลากไฟล์ .xlsx มาวาง</span>
+          <span class="dropzone-hint" id="dropzoneHint">ไม่จำกัดชื่อไฟล์ ระบบจะตรวจสอบหัวตารางและข้อมูลให้ทันที</span>
+        </label>
+
+        <div class="field-group">
+          <label class="field-label" for="sheetSelect">Sheet ที่ใช้ตรวจสอบ</label>
+          <select id="sheetSelect" class="select-input" disabled>
+            <option value="">รอเลือกไฟล์</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">2. ตั้งค่าการทำงาน</h2>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">โหมดการส่งข้อมูล</span>
+          <div class="segmented" role="radiogroup" aria-label="โหมดการทำงาน">
+            <button type="button" class="seg-btn is-active" data-mode="dryrun" id="modeDryrunBtn">
+              ทดสอบ (Dry-Run)
+            </button>
+            <button type="button" class="seg-btn" data-mode="commit" id="modeCommitBtn">
+              ส่งข้อมูลจริง
+            </button>
+          </div>
+          <p class="field-help" id="modeHelp">ตรวจสอบสิทธิ์และจำลองการบันทึกโดยยังไม่ส่งข้อมูลจริง</p>
+        </div>
+
+        <div class="toggle-list">
+          <label class="check-row">
+            <input type="checkbox" id="resumeCheck" checked>
+            <span>ข้ามรายการที่เคยทำสำเร็จแล้ว (Resume)</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="headlessCheck">
+            <span>ซ่อนหน้าต่าง Chrome หลังสแกน ThaiD</span>
+          </label>
+        </div>
+
+        <div class="grid-two">
+          <div class="field-group">
+            <label class="field-label" for="startRowInput">เริ่มจากแถว</label>
+            <input type="number" id="startRowInput" class="text-input mono" value="2" min="2">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="limitInput">จำกัดจำนวน</label>
+            <input type="number" id="limitInput" class="text-input mono" placeholder="ทั้งหมด" min="1">
+          </div>
+        </div>
+
+        <div class="action-stack">
+          <button type="button" class="btn btn-primary btn-lg" id="startBtn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            เริ่มทำงาน
+          </button>
+          <button type="button" class="btn btn-danger-outline btn-lg is-hidden" id="stopBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12"></rect>
+            </svg>
+            หยุดหลังจบรายปัจจุบัน
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <section class="content">
+      <!-- Validation Overview & Lab Coverage Moment -->
+      <div class="card">
+        <div class="overview-head">
+          <div>
+            <h1 class="page-title" id="overviewTitle">ยังไม่ได้เลือกไฟล์ Excel</h1>
+            <p class="page-subtitle" id="overviewSubtitle">เลือกไฟล์ผู้รับบริการด้านซ้ายเพื่อตรวจสอบคอลัมน์ วันที่ และค่าแล็บก่อนเริ่มทำงาน</p>
+          </div>
+          <span class="status-badge status-neutral" id="validationBadge">รอเลือกไฟล์</span>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-label">ทั้งหมดใน Sheet</span>
+            <span class="stat-value mono" id="statTotal">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">ผ่านเกณฑ์พร้อมส่ง</span>
+            <span class="stat-value mono" id="statValid">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">เข้าเกณฑ์ FPG (S03)</span>
+            <span class="stat-value mono" id="statS03">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">เข้าเกณฑ์ไขมัน (S04)</span>
+            <span class="stat-value mono" id="statS04">0</span>
+          </div>
+        </div>
+
+        <div class="coverage-wrap" id="coverageWrap">
+          <div class="coverage-meta">
+            <span class="coverage-label">สัดส่วนความพร้อมของข้อมูลในไฟล์</span>
+            <span class="coverage-legend">
+              <span><i class="legend-dot dot-ok"></i>พร้อมส่ง</span>
+              <span><i class="legend-dot dot-warn"></i>ไม่มีผลแล็บ S03/S04</span>
+              <span><i class="legend-dot dot-err"></i>ข้อมูลไม่สมบูรณ์</span>
+            </span>
+          </div>
+          <div class="coverage-bar" role="img" aria-label="สัดส่วนความพร้อมของข้อมูล">
+            <div class="cov-seg cov-ok" id="covOk" style="width: 0%"></div>
+            <div class="cov-seg cov-warn" id="covWarn" style="width: 0%"></div>
+            <div class="cov-seg cov-err" id="covErr" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Execution Strip -->
+      <div class="card execution-card">
+        <div class="exec-top">
+          <div class="exec-status">
+            <span class="status-dot" id="runDot"></span>
+            <span class="exec-text" id="runStatusText">พร้อมทำงาน</span>
+          </div>
+          <div class="exec-actions">
+            <span class="exec-progress-text mono" id="progressRatio">0 / 0</span>
+            <a class="btn btn-secondary btn-sm is-disabled" id="downloadBtn" href="/api/download-result" download>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              ดาวน์โหลดผลลัพธ์ (.csv)
+            </a>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="counter-strip">
+          <div class="counter-item">
+            <span class="counter-name">DONE</span>
+            <span class="counter-num mono is-ok" id="cntDone">0</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-name">SKIP</span>
+            <span class="counter-num mono is-warn" id="cntSkip">0</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-name">PARTIAL</span>
+            <span class="counter-num mono is-warn" id="cntPartial">0</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-name">ERR</span>
+            <span class="counter-num mono is-err" id="cntErr">0</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-name">DRY-RUN</span>
+            <span class="counter-num mono" id="cntDryrun">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Ledger Tabs -->
+      <div class="card ledger-card">
+        <div class="tabs-bar">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn is-active" data-tab="preview" role="tab">
+              ตัวอย่างข้อมูลในไฟล์ <span class="tab-count mono" id="tabCountPreview">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="issues" role="tab">
+              ปัญหาและคำเตือน <span class="tab-count mono" id="tabCountIssues">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="logs" role="tab">
+              บันทึกผลการทำงาน <span class="tab-count mono" id="tabCountLogs">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Preview -->
+        <div class="tab-panel is-active" id="panelPreview">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-num">แถว</th>
+                  <th>VN</th>
+                  <th>เลขบัตร (CID)</th>
+                  <th>ชื่อ-สกุล</th>
+                  <th>วันที่บริการ</th>
+                  <th>ผลแล็บที่ตรวจพบ</th>
+                </tr>
+              </thead>
+              <tbody id="previewBody">
+                <tr>
+                  <td colspan="6" class="empty-cell">ยังไม่มีข้อมูล กรุณาเลือกไฟล์ Excel ทางด้านซ้าย</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Issues -->
+        <div class="tab-panel" id="panelIssues">
+          <div id="alertsBox" class="alerts-box"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-num">แถว</th>
+                  <th>VN</th>
+                  <th>ชื่อ-สกุล</th>
+                  <th>สาเหตุที่ไม่ผ่านการตรวจสอบ</th>
+                </tr>
+              </thead>
+              <tbody id="issuesBody">
+                <tr>
+                  <td colspan="4" class="empty-cell">ไม่พบรายการที่มีปัญหา</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 3: Live Logs -->
+        <div class="tab-panel" id="panelLogs">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-num">แถว</th>
+                  <th>ชื่อ-สกุล</th>
+                  <th>Step 1</th>
+                  <th>Step 2</th>
+                  <th>ผลรวม</th>
+                  <th>รายละเอียด</th>
+                </tr>
+              </thead>
+              <tbody id="logsBody">
+                <tr>
+                  <td colspan="6" class="empty-cell">ยังไม่มีรายการที่ประมวลผลในรอบนี้</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop is-hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modalTitle">ยืนยันการดำเนินการ</h3>
+      <p class="modal-body" id="modalBody"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modalCancelBtn">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" id="modalConfirmBtn">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

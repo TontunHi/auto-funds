@@ -1,0 +1,22 @@
+# Patient data, login session and run logs — never commit (PDPA / credentials)
+session_state.json
+*.jsonl
+*.csv
+*.xlsx
+*.xlsm
+uploads/
+outputs/
+probe_output.json
+_apply_update.bat
+
+# Build output
+build/
+dist/
+*.spec
+*.exe.new
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
